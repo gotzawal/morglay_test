@@ -68,8 +68,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   <p class="mute">설문 AB2의 응답 기록을 붙여 넣으면 문항마다 어느 쪽을 골랐는지 센다. ‘지금’은 지금 규칙 쪽이다.</p>
 
   <div class="panel">
-    <p><b>응답 기록 붙여넣기</b> <span class="mute small">여러 사람의 기록을 한꺼번에 붙여도 된다. ‘AB2 ’로 시작하는 줄과 그 아래 ‘&gt;’ 메모 줄을 읽는다. 같은 응답자 코드가 여럿이면 마지막 것을 쓴다.</span></p>
-    <textarea id="input" spellcheck="false" placeholder="AB2 7K3Q-M9XD 34210... 2222... 12 4F2A"></textarea>
+    <p><b>응답 기록 붙여넣기</b> <span class="mute small">여러 사람의 기록을 한꺼번에 붙여도 된다. ‘AB2 ’로 시작하는 줄과 그 아래 ‘&gt;’ 메모 줄을 읽는다. 똑같은 기록이 여럿이면 하나만 센다.</span></p>
+    <textarea id="input" spellcheck="false" placeholder="AB2 34210... 2222... 12 4F2A"></textarea>
     <div class="row">
       <button class="go" id="run" type="button">집계</button>
       <label class="chk"><input type="file" id="files" multiple accept=".txt,text/plain"> 기록 파일 읽기</label>
@@ -85,9 +85,6 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 
   <div class="legend" id="legend"></div>
   <div id="tables"></div>
-
-  <h2>A/B 위치</h2>
-  <p class="small mute" id="position"></p>
 
   <h2>응답자</h2>
   <div class="scroll"><table id="people"></table></div>
@@ -126,17 +123,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  // The page's own plan, to know what each respondent saw as A.
+  // The record's check letters, as the survey page makes them.
   function fnv(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; }
-  function mulberry(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-  function planOf(code) {
-    var r = mulberry(fnv(VERSION + '/' + code));
-    var order = []; for (var i = 0; i < N; i++) order.push(i);
-    for (var k = N - 1; k > 0; k--) { var j = Math.floor(r() * (k + 1)); var t = order[k]; order[k] = order[j]; order[j] = t; }
-    var flip = []; for (var m = 0; m < N; m++) flip.push(r() < 0.5);
-    var pos = []; order.forEach(function (it, p) { pos[it] = p; });
-    return { order: order, flip: flip, pos: pos };
-  }
 
   [['fDev', DEV], ['fExp', EXP]].forEach(function (f) { f[1].forEach(function (o, k) { var e = document.createElement('option'); e.value = String(k + 1); e.textContent = o; $(f[0]).appendChild(e); }); });
   $('legend').innerHTML = LEVELS.map(function (l) { return '<span><i style="background:var(' + l.v + ')"></i>' + esc(l.name) + '</span>'; }).join('');
@@ -144,7 +132,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   var people = [];
   function parse(text) {
     var found = {}, bad = [], lines = text.split(/\r?\n/), last = null, total = 0;
-    var re = new RegExp('^' + VERSION + ' ([0-9A-Z]{4}-[0-9A-Z]{4}) ([0-5]{' + N + '}) ([0-2]{' + N + '}) ([0-3])([0-3]) ([0-9A-F]{4})$');
+    // No respondent code; a record from the page that showed one still reads (the code is dropped).
+    var re = new RegExp('^' + VERSION + ' (?:([0-9A-Z]{4}-[0-9A-Z]{4}) )?([0-5]{' + N + '}) ([0-2]{' + N + '}) ([0-3])([0-3]) ([0-9A-F]{4})$');
     lines.forEach(function (raw) {
       var line = raw.trim();
       if (line.indexOf(VERSION + ' ') === 0) {
@@ -152,8 +141,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
         var m = re.exec(line);
         var body = line.slice(0, line.lastIndexOf(' '));
         if (!m || ('0000' + (fnv(body) & 0xffff).toString(16).toUpperCase()).slice(-4) !== m[6]) { bad.push(line.slice(0, 40)); last = null; return; }
-        last = { code: m[1], v: m[2].split('').map(Number), h: m[3].split('').map(Number), dev: +m[4], exp: +m[5], memos: {}, note: '', plan: planOf(m[1]) };
-        found[m[1]] = last;
+        last = { v: m[2].split('').map(Number), h: m[3].split('').map(Number), dev: +m[4], exp: +m[5], memos: {}, note: '' };
+        found[m[1] || m.slice(2, 6).join(' ')] = last;
       } else if (last && line.indexOf('> ') === 0) {
         var rest = line.slice(2);
         var sp = rest.indexOf(' ');
@@ -161,7 +150,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
         if (c === '*') last.note = t; else last.memos[c] = t;
       } else if (line) last = null;
     });
-    return { people: Object.keys(found).map(function (k) { return found[k]; }), bad: bad, total: total };
+    var list = Object.keys(found).map(function (k) { return found[k]; });
+    list.forEach(function (p, i) { p.n = i + 1; });
+    return { people: list, bad: bad, total: total };
   }
   // The answer in x-space: -2 x much better .. 2 y much better (the page stores 1..5 toward its second sound).
   function score(item, v) { return item.first === 'x' ? v - 3 : 3 - v; }
@@ -176,7 +167,6 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     return Math.min(1, 2 * s);
   }
 
-  var lastRows = [];
   function run() {
     var r = parse($('input').value + '\n' + fileText);
     people = r.people;
@@ -189,7 +179,6 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     });
     $('status').textContent = '기록 ' + r.total + '줄, 읽은 응답자 ' + people.length + '명, 집계에 쓴 응답자 ' + kept.length + '명' + (r.bad.length ? '. 확인 글자가 맞지 않아 뺀 줄 ' + r.bad.length + '개: ' + r.bad.join(' / ') : '') + '.';
 
-    lastRows = [];
     var html = '';
     ['voice', 'harmony', 'melody', 'catch'].forEach(function (area) {
       var list = ITEMS.map(function (it, i) { return [it, i]; }).filter(function (x) { return area === 'catch' ? x[0].catch : !x[0].catch && x[0].area === area; });
@@ -204,7 +193,6 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
           if (useHeard && p.h[i] < 2) return;
           var s = score(it, v);
           c[s + 2]++;
-          lastRows.push(p.code);
         });
         var n = c[0] + c[1] + c[2] + c[3] + c[4];
         var xs = c[0] + c[1], ys = c[3] + c[4];
@@ -222,26 +210,12 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     });
     $('tables').innerHTML = html;
 
-    // Position: how often the side shown as A won, over the answers that chose a side.
-    var aWins = 0, sides = 0;
-    kept.forEach(function (p) {
-      ITEMS.forEach(function (it, i) {
-        var v = p.v[i];
-        if (!v || v === 3 || it.catch) return;
-        sides++;
-        var toSecond = v > 3;
-        var aIsSecond = p.plan.flip[i];
-        if (toSecond === aIsSecond) aWins++;
-      });
-    });
-    $('position').textContent = sides ? '한쪽을 고른 답 ' + sides + '개 가운데 A 쪽이 ' + Math.round((100 * aWins) / sides) + '%(부호 검정 p ' + binomTwoSided(aWins, sides).toFixed(3) + '). 50%에서 멀면 순서가 답에 섞인 것이다.' : '아직 답이 없다.';
-
     // Respondents.
-    var ph = '<thead><tr><th>코드</th><th class="num">답</th><th class="num">둘 다 들음</th><th>기기</th><th>경험</th><th>같은 소리 쌍</th><th>집계</th></tr></thead><tbody>';
+    var ph = '<thead><tr><th>번호</th><th class="num">답</th><th class="num">둘 다 들음</th><th>기기</th><th>경험</th><th>같은 소리 쌍</th><th>집계</th></tr></thead><tbody>';
     people.forEach(function (p) {
       var ans = p.v.filter(Boolean).length, both = p.h.filter(function (h, i) { return p.v[i] && h >= 2; }).length;
       var catches = ITEMS.map(function (it, i) { return it.catch ? (p.v[i] ? ['', 'x훨씬', 'x조금', '비슷', 'y조금', 'y훨씬'][3 + score(it, p.v[i])] : '-') : null; }).filter(function (x) { return x !== null; }).join(', ');
-      ph += '<tr><td><code>' + esc(p.code) + '</code></td><td class="num">' + ans + '/' + N + '</td><td class="num">' + both + '</td><td>' + (p.dev ? esc(DEV[p.dev - 1]) : '-') + '</td><td>' + (p.exp ? esc(EXP[p.exp - 1]) : '-') + '</td><td>' + esc(catches) + '</td><td>' + (kept.indexOf(p) >= 0 ? '씀' : '뺌') + '</td></tr>';
+      ph += '<tr><td>' + p.n + '</td><td class="num">' + ans + '/' + N + '</td><td class="num">' + both + '</td><td>' + (p.dev ? esc(DEV[p.dev - 1]) : '-') + '</td><td>' + (p.exp ? esc(EXP[p.exp - 1]) : '-') + '</td><td>' + esc(catches) + '</td><td>' + (kept.indexOf(p) >= 0 ? '씀' : '뺌') + '</td></tr>';
     });
     $('people').innerHTML = ph + '</tbody>';
 
@@ -251,13 +225,12 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
       var list = people.filter(function (p) { return p.memos[it.code]; });
       if (!list.length) return;
       mh += '<p style="margin-top:12px"><b>' + esc(it.question) + '</b> <code>' + esc(it.code) + '</code></p><ul class="memos">' + list.map(function (p) {
-        var i = ITEMS.indexOf(it), v = p.v[i];
-        var shown = v ? (p.plan.flip[i] ? 6 - v : v) : 0;
-        return '<li><code>' + esc(p.code) + '</code> (' + (shown ? ['A 훨씬', 'A 조금', '비슷', 'B 조금', 'B 훨씬'][shown - 1] + ', A=' + (p.plan.flip[i] ? (it.first === 'x' ? 'y' : 'x') : it.first) : '답 없음') + ') ' + esc(p.memos[it.code]) + '</li>';
+        var v = p.v[ITEMS.indexOf(it)];
+        return '<li>' + p.n + '번 (' + (v ? ['x 훨씬', 'x 조금', '비슷', 'y 조금', 'y 훨씬'][2 + score(it, v)] : '답 없음') + ') ' + esc(p.memos[it.code]) + '</li>';
       }).join('') + '</ul>';
     });
     var notes = people.filter(function (p) { return p.note; });
-    if (notes.length) mh += '<p style="margin-top:12px"><b>전체 의견</b></p><ul class="memos">' + notes.map(function (p) { return '<li><code>' + esc(p.code) + '</code> ' + esc(p.note) + '</li>'; }).join('') + '</ul>';
+    if (notes.length) mh += '<p style="margin-top:12px"><b>전체 의견</b></p><ul class="memos">' + notes.map(function (p) { return '<li>' + p.n + '번 ' + esc(p.note) + '</li>'; }).join('') + '</ul>';
     $('memos').innerHTML = mh || '<p class="mute">메모가 없다.</p>';
   }
 
@@ -300,12 +273,11 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   ['fCatch', 'fHeard', 'fDev', 'fExp'].forEach(function (id) { $(id).addEventListener('change', run); });
 
   $('csv').addEventListener('click', function () {
-    var rows = [['respondent', 'item', 'area', 'catch', 'score_x_neg_y_pos', 'heard', 'position', 'a_is', 'device', 'experience']];
+    var rows = [['respondent', 'item', 'area', 'catch', 'score_x_neg_y_pos', 'heard', 'device', 'experience']];
     people.forEach(function (p) {
       ITEMS.forEach(function (it, i) {
         if (!p.v[i]) return;
-        var aIs = p.plan.flip[i] ? (it.first === 'x' ? 'y' : 'x') : it.first;
-        rows.push([p.code, it.code, it.area, it.catch ? 1 : 0, score(it, p.v[i]), p.h[i], p.plan.pos[i] + 1, aIs, p.dev || '', p.exp || '']);
+        rows.push([p.n, it.code, it.area, it.catch ? 1 : 0, score(it, p.v[i]), p.h[i], p.dev || '', p.exp || '']);
       });
     });
     var blob = new Blob([rows.map(function (r) { return r.join(','); }).join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });

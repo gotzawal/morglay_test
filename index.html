@@ -84,7 +84,6 @@ textarea.memo{min-height:84px;resize:vertical}
 .rec{margin:12px 0 0;padding:12px 14px;background:var(--soft);border-radius:8px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
 .status{font-size:14px;color:var(--mute);min-height:1.5em}
 footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 calc(28px + env(safe-area-inset-bottom,0px));font-size:13.5px;color:var(--mute)}
-footer .code{font:600 15px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);letter-spacing:.04em}
 footer p+p{margin-top:8px}
 footer button{min-height:38px;font-size:13.5px;font-weight:500;margin-top:12px;border-color:var(--line);color:var(--mute)}
 [hidden]{display:none !important}
@@ -183,10 +182,8 @@ footer button{min-height:38px;font-size:13.5px;font-weight:500;margin-top:12px;b
   </section>
 
   <footer>
-    <p>응답자 코드 <span class="code" id="code"></span></p>
-    <p>이 코드는 같은 사람의 응답을 구분하려고 브라우저가 무작위로 만든 값이에요(crypto.getRandomValues). 이름, 연락처, 이메일, 기기 정보, IP 주소, 위치 같은 개인정보로 만들지 않았고, 그런 정보를 담고 있지 않아요.</p>
-    <p>코드와 답은 이 브라우저 안(localStorage)에만 저장돼요. 이 페이지는 답을 어디로도 보내지 않고, 다른 사이트에 접속하지도 않아요. 기록을 직접 복사해 보낼 때만 전해집니다. 다만 페이지를 내려 주는 GitHub Pages는 여느 웹사이트처럼 접속 기록을 남길 수 있어요.</p>
-    <button type="button" id="reset">이 브라우저의 답을 지우고 새 응답자로 시작</button>
+    <p>답과 쌍의 순서는 이 브라우저 안(localStorage)에만 저장돼요. 이 페이지는 답을 어디로도 보내지 않고, 다른 사이트에 접속하지도 않아요. 기록은 직접 복사해 보낼 때만 전해지고, 거기에는 답, 두 소리를 들었는지, 고른 기기와 음악 경험만 들어가요. 이름이나 연락처 같은 개인정보는 묻지도 담지도 않아요. 다만 페이지를 내려 주는 GitHub Pages는 여느 웹사이트처럼 접속 기록을 남길 수 있어요.</p>
+    <button type="button" id="reset">이 브라우저의 답을 지우고 처음부터</button>
   </footer>
 </main>
 
@@ -210,15 +207,15 @@ footer button{min-height:38px;font-size:13.5px;font-weight:500;margin-top:12px;b
   var EXP = ['따로 배운 적 없어요', '취미로 연주하거나 만들어요', '전공이거나 일로 해요'];
   var HEARD_SECONDS = 3;
 
-  // The respondent code: random, from nothing about the person.
+  // A random seed for this browser's order of pairs and A/B sides. Never shown, never in the record.
   var ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  function newCode() {
+  function newSeed() {
     var bytes = new Uint8Array(8);
     if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
     else for (var i = 0; i < 8; i++) bytes[i] = Math.floor(Math.random() * 256);
     var s = '';
     for (var j = 0; j < 8; j++) s += ALPHA[bytes[j] & 31];
-    return s.slice(0, 4) + '-' + s.slice(4);
+    return s;
   }
   function fnv(s) {
     var h = 0x811c9dc5;
@@ -233,9 +230,9 @@ footer button{min-height:38px;font-size:13.5px;font-weight:500;margin-top:12px;b
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-  // The order of the pairs and which sound is A: drawn from the code, so the same code gets the same page.
-  function planOf(code) {
-    var r = mulberry(fnv(VERSION + '/' + code));
+  // The order of the pairs and which sound is A: drawn from the seed, so a reload shows the same page.
+  function planOf(seed) {
+    var r = mulberry(fnv(VERSION + '/' + seed));
     var order = [];
     for (var i = 0; i < N; i++) order.push(i);
     for (var k = N - 1; k > 0; k--) { var j = Math.floor(r() * (k + 1)); var t = order[k]; order[k] = order[j]; order[j] = t; }
@@ -245,16 +242,16 @@ footer button{min-height:38px;font-size:13.5px;font-weight:500;margin-top:12px;b
   }
 
   var state;
-  function fresh() { return { code: newCode(), at: -1, answers: {}, dev: 0, exp: 0, note: '' }; }
+  function fresh() { return { seed: newSeed(), at: -1, answers: {}, dev: 0, exp: 0, note: '' }; }
   try { state = JSON.parse(localStorage.getItem(STORE)); } catch (e) { state = null; }
-  if (!state || !state.code) state = fresh();
+  if (state && state.code && !state.seed) { state.seed = state.code; delete state.code; }  // kept from the page that showed a code
+  if (!state || !state.seed) state = fresh();
   if (!state.answers) state.answers = {};
   function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* private mode: kept for this visit only */ } }
   save();
-  var plan = planOf(state.code);
+  var plan = planOf(state.seed);
 
   var $ = function (id) { return document.getElementById(id); };
-  $('code').textContent = state.code;
 
   // Answers are kept by the sounds, not by the sides: 1 = the first sound much better .. 5 = the second.
   function entry(i) { var c = ITEMS[i].c; if (!state.answers[c]) state.answers[c] = { v: 0, h: [0, 0], m: '' }; return state.answers[c]; }
@@ -408,7 +405,7 @@ footer button{min-height:38px;font-size:13.5px;font-weight:500;margin-top:12px;b
       ans += a && a.v ? a.v : '0';
       heard += a ? heardCount(i) : '0';
     }
-    var body = VERSION + ' ' + state.code + ' ' + ans + ' ' + heard + ' ' + (state.dev || 0) + (state.exp || 0);
+    var body = VERSION + ' ' + ans + ' ' + heard + ' ' + (state.dev || 0) + (state.exp || 0);
     var chk = ('0000' + (fnv(body) & 0xffff).toString(16).toUpperCase()).slice(-4);
     var lines = [body + ' ' + chk];
     for (var j = 0; j < N; j++) {
@@ -497,16 +494,16 @@ footer button{min-height:38px;font-size:13.5px;font-weight:500;margin-top:12px;b
   $('save').addEventListener('click', function () {
     var blob = new Blob([recordLine() + '\n'], { type: 'text/plain;charset=utf-8' });
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'ab-survey-' + state.code + '.txt';
+    a.href = URL.createObjectURL(blob); a.download = 'ab-survey-' + VERSION + '.txt';
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     copied.textContent = '파일로 저장했어요.';
   });
   $('reset').addEventListener('click', function () {
-    if (!confirm('이 브라우저에 남은 답과 응답자 코드를 지우고 새 응답자로 시작할까요?')) return;
+    if (!confirm('이 브라우저에 남은 답을 지우고 처음부터 할까요?')) return;
     stopAll();
-    state = fresh(); save(); plan = planOf(state.code);
-    $('code').textContent = state.code; $('note').value = '';
+    state = fresh(); save(); plan = planOf(state.seed);
+    $('note').value = '';
     pills(document.querySelector('[data-key=dev]'), DEV, 'dev');
     pills(document.querySelector('[data-key=exp]'), EXP, 'exp');
     $('pair').hidden = true; $('finish').hidden = true; $('intro').hidden = false;
