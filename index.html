@@ -6,518 +6,65 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<title>짧은 음악 A/B 듣기 설문</title>
+<title>노래</title>
 <style>
-/* VOICE: a quiet listening booth for strangers; polite, short sentences, no jargon
-   IDEA one pair at a time: two big A/B keys that switch at the same moment, a five-step scale between them
-   COLOUR paper and ink, one blue for what is playing and what is chosen; night ink
-   TYPE the device's own sans (no web fonts: the page asks nothing of any other site)
-   LAYOUT one column up to 720px; phone: the same column, the scale in five narrow keys */
-:root{--bg:#fbfbf9;--card:#ffffff;--ink:#15171a;--mute:#5d636b;--line:#d9dcdf;--acc:#2450c8;--acc-ink:#ffffff;--soft:#eef1f6;--warn:#8a5a00}
-@media (prefers-color-scheme:dark){:root{--bg:#121417;--card:#1a1d21;--ink:#eceff2;--mute:#9aa2ab;--line:#2e3339;--acc:#7da0ff;--acc-ink:#0d1117;--soft:#20252c;--warn:#e0b252}}
+:root{--bg:#fbfbf9;--card:#ffffff;--ink:#15171a;--mute:#5d636b;--line:#d9dcdf;--acc:#2450c8}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--card:#1a1d21;--ink:#eceff2;--mute:#9aa2ab;--line:#2e3339;--acc:#7da0ff}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
-.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))}
-header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;gap:14px;min-height:52px}
-.brand{font-weight:600;font-size:15px;flex:1}
-.prog{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-.meter{height:3px;background:var(--line)}
-.meter i{display:block;height:3px;width:0;background:var(--acc);transition:width .2s}
-main.wrap{padding-top:28px;padding-bottom:8px}
-h1{font-size:clamp(25px,6vw,32px);line-height:1.2;margin:0 0 14px;letter-spacing:-.01em}
-h2{font-size:21px;line-height:1.3;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(25px,6vw,32px);line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
+h2{font-size:20px;line-height:1.3;margin:40px 0 14px}
+h3{font-size:18px;line-height:1.3;margin:0 0 12px;font-weight:600}
 p{margin:0}
-.lead{font-size:17px;max-width:60ch}
-.list{margin:18px 0 0;padding-left:20px;max-width:62ch}
-.list li+li{margin-top:7px}
-.mute{color:var(--mute)}
-.small{font-size:14px}
-button{font:inherit;font-weight:600;color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:8px;min-height:46px;padding:0 18px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-button.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
-button.quiet{border-color:var(--line);font-weight:500}
-button:disabled{opacity:.45;cursor:default}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.go{margin-top:26px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
-.pairno{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
-.focus{font-size:15px;color:var(--mute)}
-.focus b{color:var(--ink);font-weight:600}
-.ab{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.ab button{min-height:86px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:34px;line-height:1;border-color:var(--line);background:var(--soft)}
-.ab button small{font-size:13px;font-weight:500;color:var(--mute);line-height:1.2}
-.ab button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
-.ab button[aria-pressed=true] small{color:var(--acc-ink);opacity:.85}
-.transport{display:flex;align-items:center;gap:12px;margin-top:12px}
-.transport .play{min-width:92px}
-.seek{flex:1;height:30px;margin:0;accent-color:var(--acc)}
-.time{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-.heard{margin-top:8px;font-size:13.5px;min-height:1.6em;color:var(--mute)}
-.heard.todo{color:var(--warn)}
-.q{margin-top:22px;font-weight:600}
-.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px;border:0;padding:0}
-.opt{position:relative;display:block}
-.opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;width:100%;height:100%}
-.opt span{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;min-height:64px;padding:8px 4px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;line-height:1.3;cursor:pointer}
-.opt span b{font-size:17px}
-.opt input:checked+span{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
-.opt input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
-.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
-.memo{width:100%;margin-top:16px;font:15px/1.4 inherit;font-family:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:transparent;color:var(--ink)}
-.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
-.keys{margin-top:14px;font-size:13px;color:var(--mute);display:none}
-@media (hover:hover) and (pointer:fine){.keys{display:block}}
-.choice{margin-top:22px;border:0;padding:0}
-.choice legend{font-weight:600;padding:0;margin-bottom:8px}
-.pills{display:flex;flex-wrap:wrap;gap:8px}
-.pill{position:relative}
-.pill input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.pill span{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border:1.5px solid var(--line);border-radius:21px;font-size:15px;cursor:pointer}
-.pill input:checked+span{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
-.pill input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
-textarea.memo{min-height:84px;resize:vertical}
-.map{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:10px;max-width:440px}
-.map button{min-height:36px;padding:0;font-size:13px;font-weight:500;border-radius:6px;border-color:var(--line);font-variant-numeric:tabular-nums}
-.map button.done{background:var(--soft);border-color:var(--acc);color:var(--ink)}
-.rec{margin:12px 0 0;padding:12px 14px;background:var(--soft);border-radius:8px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
-.status{font-size:14px;color:var(--mute);min-height:1.5em}
-footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 calc(28px + env(safe-area-inset-bottom,0px));font-size:13.5px;color:var(--mute)}
-footer p+p{margin-top:8px}
-footer button{min-height:38px;font-size:13.5px;font-weight:500;margin-top:12px;border-color:var(--line);color:var(--mute)}
-[hidden]{display:none !important}
-@media (max-width:520px){
-  main.wrap{padding-top:20px}
-  .card{padding:16px 14px;border-radius:10px}
-  .ab button{min-height:76px}
-  .scale{gap:4px}
-  .opt span{font-size:12.5px;min-height:70px;padding:6px 2px}
-  .opt span b{font-size:15px}
-  .map{grid-template-columns:repeat(6,1fr)}
-}
+.mute,.sub{color:var(--mute)}
+.sub{font-weight:400;font-size:15px;margin-left:6px}
+.lead{font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px}
+.card+.card{margin-top:12px}
+.track{display:grid;grid-template-columns:88px 1fr;align-items:center;gap:10px}
+.track+.track{margin-top:8px}
+.label{font-size:15px;font-variant-numeric:tabular-nums}
+.label .mute{font-size:13px;display:block;line-height:1.2}
+audio{width:100%;height:40px;accent-color:var(--acc)}
+@media (max-width:420px){.track{grid-template-columns:1fr;gap:4px}.label .mute{display:inline;margin-left:6px}}
+footer{margin-top:36px;font-size:13px}
+.words{color:var(--mute);font-size:15px;line-height:1.55;margin:0 0 12px}
+.track{grid-template-columns:132px 1fr}
+@media (max-width:420px){.track{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <span class="brand">A/B 듣기 설문</span>
-    <span class="prog" id="prog"></span>
-  </div>
-  <div class="meter" aria-hidden="true"><i id="meter"></i></div>
-</header>
-
-<main class="wrap">
-  <section id="intro">
-    <h1>두 소리 중 어느 쪽이 더 좋은가요?</h1>
-    <p class="lead">짧은 배경음악 조각을 두 가지로 만들어 들려 드려요. 모두 30쌍이고, 쌍마다 더 마음에 드는 쪽을 골라 주시면 됩니다. 정답은 없어요. 둘 다 그럴듯하게 만든 것이라 끌리는 쪽이 답입니다.</p>
-    <ul class="list">
-      <li>한 조각은 15초 안팎이고, 다 하는 데 20분쯤 걸려요. 중간에 닫아도 이 브라우저에 남아 이어서 할 수 있어요.</li>
-      <li>이어폰이나 헤드폰을 권해요. A와 B는 같은 크기로 맞춰 두었어요. 첫 쌍에서 볼륨을 편하게 맞춰 주세요.</li>
-      <li>재생 중에 A와 B를 누르면 같은 자리에서 바뀌어 들려요. 몇 번이고 바꿔 들어도 됩니다.</li>
-      <li>쌍마다 어디를 들으면 좋을지 적어 두었어요. 그래도 전체가 주는 느낌으로 골라도 괜찮아요.</li>
-      <li>차이가 작거나 없는 쌍도 있을 수 있어요. 그럴 땐 ‘비슷해요 / 모르겠어요’를 골라 주세요.</li>
-      <li>끝에 나오는 기록을 복사해 설문을 보낸 사람에게 보내 주시면 됩니다.</li>
-    </ul>
-    <div class="row go">
-      <button class="primary" id="start" type="button">시작하기</button>
-    </div>
-  </section>
-
-  <section id="pair" hidden>
-    <div class="card">
-      <div class="pairno"><h2 id="pairTitle"></h2></div>
-      <p class="focus" id="focus"></p>
-      <div class="ab" role="group" aria-label="들을 소리">
-        <button type="button" id="srcA" aria-pressed="true">A<small id="heardA"></small></button>
-        <button type="button" id="srcB" aria-pressed="false">B<small id="heardB"></small></button>
-      </div>
-      <div class="transport">
-        <button type="button" class="play" id="play">재생</button>
-        <input class="seek" id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="재생 위치">
-        <span class="time" id="time">0:00 / 0:00</span>
-      </div>
-      <p class="heard" id="heard" aria-live="polite"></p>
-      <p class="q" id="qText">어느 쪽이 더 좋은가요?</p>
-      <fieldset class="scale" id="scale" aria-labelledby="qText"></fieldset>
-      <div class="ends" aria-hidden="true"><span>A 쪽</span><span>B 쪽</span></div>
-      <input class="memo" id="memo" type="text" maxlength="200" autocomplete="off" placeholder="이유가 있으면 짧게 적어 주세요(선택)" aria-label="이유(선택)">
-      <div class="nav">
-        <button type="button" class="quiet" id="prev">이전</button>
-        <button type="button" class="primary" id="next">다음</button>
-      </div>
-      <p class="keys">키보드: 스페이스 재생·멈춤, A·B 소리 바꾸기, 1~5 고르기, 엔터 다음</p>
-    </div>
-  </section>
-
-  <section id="finish" hidden>
-    <h1>끝났어요. 고맙습니다.</h1>
-    <p class="lead" id="doneLine"></p>
-    <fieldset class="choice" id="devQ">
-      <legend>주로 무엇으로 들으셨나요?(선택)</legend>
-      <div class="pills" data-key="dev"></div>
-    </fieldset>
-    <fieldset class="choice" id="expQ">
-      <legend>음악을 배우거나 만들어 본 적이 있나요?(선택)</legend>
-      <div class="pills" data-key="exp"></div>
-    </fieldset>
-    <div class="choice">
-      <label class="q" for="note" style="display:block;margin:0">전체 의견(선택)</label>
-      <textarea class="memo" id="note" maxlength="600" placeholder="전체적으로 느낀 점이 있으면 적어 주세요"></textarea>
-    </div>
-    <div class="choice">
-      <p class="q" style="margin:0">답한 쌍 <span class="mute small">(눌러서 고칠 수 있어요)</span></p>
-      <div class="map" id="map"></div>
-    </div>
-    <div class="choice">
-      <p class="q" style="margin:0">기록</p>
-      <p class="small mute" style="margin-top:4px">아래 기록을 복사해 설문을 보낸 사람에게 메시지로 보내 주세요. 파일로 저장해 보내도 됩니다.</p>
-      <pre class="rec" id="rec"></pre>
-      <div class="row" style="margin-top:12px">
-        <button type="button" class="primary" id="copy">기록 복사</button>
-        <button type="button" id="save">파일로 저장</button>
-        <span class="status" id="copied" aria-live="polite"></span>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    <p>답과 쌍의 순서는 이 브라우저 안(localStorage)에만 저장돼요. 이 페이지는 답을 어디로도 보내지 않고, 다른 사이트에 접속하지도 않아요. 기록은 직접 복사해 보낼 때만 전해지고, 거기에는 답, 두 소리를 들었는지, 고른 기기와 음악 경험만 들어가요. 이름이나 연락처 같은 개인정보는 묻지도 담지도 않아요. 다만 페이지를 내려 주는 GitHub Pages는 여느 웹사이트처럼 접속 기록을 남길 수 있어요.</p>
-    <button type="button" id="reset">이 브라우저의 답을 지우고 처음부터</button>
-  </footer>
+<main>
+<h1>노래 한 곡</h1>
+<p class="lead">1분짜리 노래입니다. 전체로 듣고, 파트마다 따로, 여러 판으로 들어 볼 수 있습니다. 각 판의 전체는 그 파트만 바꾼 곡입니다. 이어폰이나 헤드폰으로 들어 주세요.</p>
+<h2>전체</h2>
+<section class="card"><h3>Over the Hill</h3><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/ce03c6e2a746.mp3"></audio></div></section>
+<h2>가사</h2>
+<section class="card"><h3>가사 1 <span class="sub">Over the Hill</span></h3><p class="words">The night was long, the road was cold<br>I counted every star I knew<br>I kept a little light to hold<br>and walked until the sky was new</p><p class="words">The morning comes across the hill<br>and lays its gold upon the sea<br>the dark is gone, the air is still<br>and all the light comes home to me</p><div class="track"><span class="label">노래만 <span class="mute">1:00</span></span><audio controls preload="none" src="a/d530050a94c1.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/ce03c6e2a746.mp3"></audio></div></section>
+<section class="card"><h3>가사 2 <span class="sub">Paper Boats</span></h3><p class="words">We folded boats of paper white<br>and set them down upon the stream<br>they carried all our wishes light<br>and every little secret dream</p><p class="words">So sail, my little boat, away<br>and find the wide and open sea<br>and take my heart to those I love<br>then bring it safely home to me</p><div class="track"><span class="label">노래만 <span class="mute">1:00</span></span><audio controls preload="none" src="a/9eb46aab2f67.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/9fe6d533ec79.mp3"></audio></div></section>
+<section class="card"><h3>가사 3 <span class="sub">Light on the Shore</span></h3><p class="words">There is a light upon the shore<br>it turns and turns through every night<br>it never asked for something more<br>it only kept the water bright</p><p class="words">So shine across the rolling sea<br>and call the sailors one by one<br>keep burning bright and wait for me<br>until the long night&#x27;s work is done</p><div class="track"><span class="label">노래만 <span class="mute">1:00</span></span><audio controls preload="none" src="a/f8b03b6d94a7.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/c360e95a701c.mp3"></audio></div></section>
+<h2>자음 넣기 전과 후</h2>
+<section class="card"><h3>가사 1 <span class="sub">Over the Hill</span></h3><div class="track"><span class="label">모음만 · 노래 <span class="mute">1:00</span></span><audio controls preload="none" src="a/15d7c39f15f8.mp3"></audio></div><div class="track"><span class="label">자음 넣음 · 노래 <span class="mute">1:00</span></span><audio controls preload="none" src="a/d530050a94c1.mp3"></audio></div><div class="track"><span class="label">모음만 · 전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/201bc06a8049.mp3"></audio></div><div class="track"><span class="label">자음 넣음 · 전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/ce03c6e2a746.mp3"></audio></div></section>
+<section class="card"><h3>가사 2 <span class="sub">Paper Boats</span></h3><div class="track"><span class="label">모음만 · 노래 <span class="mute">1:00</span></span><audio controls preload="none" src="a/fd483c55c249.mp3"></audio></div><div class="track"><span class="label">자음 넣음 · 노래 <span class="mute">1:00</span></span><audio controls preload="none" src="a/9eb46aab2f67.mp3"></audio></div><div class="track"><span class="label">모음만 · 전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/8ace643c63a4.mp3"></audio></div><div class="track"><span class="label">자음 넣음 · 전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/9fe6d533ec79.mp3"></audio></div></section>
+<section class="card"><h3>가사 3 <span class="sub">Light on the Shore</span></h3><div class="track"><span class="label">모음만 · 노래 <span class="mute">1:00</span></span><audio controls preload="none" src="a/b79eecd2c79b.mp3"></audio></div><div class="track"><span class="label">자음 넣음 · 노래 <span class="mute">1:00</span></span><audio controls preload="none" src="a/f8b03b6d94a7.mp3"></audio></div><div class="track"><span class="label">모음만 · 전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/4d9dade0bcf6.mp3"></audio></div><div class="track"><span class="label">자음 넣음 · 전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/c360e95a701c.mp3"></audio></div></section>
+<h2>멜로디</h2>
+<section class="card"><h3>멜로디 1 <span class="sub">기본</span></h3><div class="track"><span class="label">노래만 <span class="mute">1:00</span></span><audio controls preload="none" src="a/d530050a94c1.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/ce03c6e2a746.mp3"></audio></div></section>
+<section class="card"><h3>멜로디 2 <span class="sub">당겨 부르기</span></h3><div class="track"><span class="label">노래만 <span class="mute">1:00</span></span><audio controls preload="none" src="a/513871161045.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/7b656a0631e6.mp3"></audio></div></section>
+<section class="card"><h3>멜로디 3 <span class="sub">다른 선율</span></h3><div class="track"><span class="label">노래만 <span class="mute">1:00</span></span><audio controls preload="none" src="a/568d38c97abf.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/243e7bbcf56b.mp3"></audio></div></section>
+<h2>반주</h2>
+<section class="card"><h3>반주 1 <span class="sub">피아노 펼친 화음</span></h3><div class="track"><span class="label">반주만 <span class="mute">1:00</span></span><audio controls preload="none" src="a/3db0c847768a.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/ce03c6e2a746.mp3"></audio></div></section>
+<section class="card"><h3>반주 2 <span class="sub">피아노 화음</span></h3><div class="track"><span class="label">반주만 <span class="mute">1:00</span></span><audio controls preload="none" src="a/3acdc8eecc57.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/af6ad9c22f29.mp3"></audio></div></section>
+<section class="card"><h3>반주 3 <span class="sub">현악과 하프</span></h3><div class="track"><span class="label">반주만 <span class="mute">1:00</span></span><audio controls preload="none" src="a/ff400324f2e4.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/307d3b133115.mp3"></audio></div></section>
+<h2>베이스</h2>
+<section class="card"><h3>베이스 1 <span class="sub">길게 끌기</span></h3><div class="track"><span class="label">베이스만 <span class="mute">1:00</span></span><audio controls preload="none" src="a/9b0de8d293e7.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/ce03c6e2a746.mp3"></audio></div></section>
+<section class="card"><h3>베이스 2 <span class="sub">뜯기</span></h3><div class="track"><span class="label">베이스만 <span class="mute">0:57</span></span><audio controls preload="none" src="a/1c9cd51ccfc9.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/defa3066e6db.mp3"></audio></div></section>
+<section class="card"><h3>베이스 3 <span class="sub">걷는 베이스</span></h3><div class="track"><span class="label">베이스만 <span class="mute">1:00</span></span><audio controls preload="none" src="a/5898603ebe68.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/48f139cff8b0.mp3"></audio></div></section>
+<h2>드럼</h2>
+<section class="card"><h3>드럼 1 <span class="sub">백비트</span></h3><div class="track"><span class="label">드럼만 <span class="mute">1:00</span></span><audio controls preload="none" src="a/a26b35ed7612.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/ce03c6e2a746.mp3"></audio></div></section>
+<section class="card"><h3>드럼 2 <span class="sub">하프타임</span></h3><div class="track"><span class="label">드럼만 <span class="mute">1:00</span></span><audio controls preload="none" src="a/15e45483e49b.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/3f46732c7e07.mp3"></audio></div></section>
+<section class="card"><h3>드럼 3 <span class="sub">오케스트라 타악</span></h3><div class="track"><span class="label">드럼만 <span class="mute">1:00</span></span><audio controls preload="none" src="a/7d443aeeee09.mp3"></audio></div><div class="track"><span class="label">전체 <span class="mute">1:00</span></span><audio controls preload="none" src="a/89f45e40fa92.mp3"></audio></div></section>
 </main>
-
-<script>
-(function () {
-  'use strict';
-  var VERSION = 'AB2';
-  // Each pair: an opaque code, where to listen, and its two sounds in no particular order.
-  var ITEMS = [{"c":"35S","f":5,"v":["5a9e18c77924","ba69434e5353"]},{"c":"4KW","f":0,"v":["924043d54e90","a3ee1613893b"]},{"c":"5N8","f":0,"v":["ce646b9913b2","2266c5c33ed7"]},{"c":"78B","f":4,"v":["311a9ed91cf8","6422e2831cbb"]},{"c":"7EY","f":4,"v":["b5e1bedbf3ef","f95900eda122"]},{"c":"8AB","f":5,"v":["554f61f4d760","5a6bca1daaec"]},{"c":"8BW","f":5,"v":["ab311ec604e4","ed116aa38ded"]},{"c":"94N","f":4,"v":["4d876c2af066","d6de8cd9680c"]},{"c":"A8A","f":2,"v":["43c30d9f748e","5416fd559777"]},{"c":"AP4","f":5,"v":["45bdab4bcc9a","1bd025a0b870"]},{"c":"AQV","f":0,"v":["c396fa5301b2","ffee87905408"]},{"c":"AZD","f":1,"v":["9c70b7cfe5e1","bc5cc02a3bff"]},{"c":"BBV","f":5,"v":["36f35170ad8f","ff1a335e8761"]},{"c":"BRX","f":0,"v":["434cad74ce55","e76e5a580954"]},{"c":"CRD","f":5,"v":["a1f5a290b876","1dd12dfada52"]},{"c":"DQS","f":5,"v":["fc15fc35d54d","8dcdb8a8766c"]},{"c":"E2H","f":5,"v":["e1672c9c9f9d","e982b47d46fc"]},{"c":"FT6","f":4,"v":["92400a18745a","ffaecb845434"]},{"c":"J32","f":5,"v":["beaee035c1b0","0884736242d1"]},{"c":"J6V","f":4,"v":["2fc103f4f459","40c2c9ceb446"]},{"c":"N79","f":0,"v":["dfaad755b4bb","fc544f8b252a"]},{"c":"NYM","f":3,"v":["93772cc1c49e","7c6d1da93f7a"]},{"c":"Q7V","f":1,"v":["2936533305b5","5d56c15bfc9f"]},{"c":"R3X","f":0,"v":["5997805921cc","456d3105ef5e"]},{"c":"SAR","f":1,"v":["2cca64bb98af","2fe299dcb7eb"]},{"c":"SCV","f":5,"v":["d7342357cef5","1aa152d0543a"]},{"c":"TWP","f":4,"v":["24ac33fb8dc6","1f8e0f141171"]},{"c":"VS6","f":4,"v":["480bde6f8066","bbd73f93c93f"]},{"c":"XS8","f":4,"v":["e415994bee58","0942c5e99bd5"]},{"c":"YTN","f":4,"v":["f6b87fb7d44a","547f7a01c592"]}];
-  var FOCUS = ["합창 소리", "노래하는 목소리", "멜로디를 내는 소리", "느리게 움직이는 화음", "화음(반주의 울림)", "멜로디"];
-  var N = ITEMS.length;
-  var STORE = 'ab-listening-' + VERSION;
-  var SCALE = [
-    ['A가', '훨씬 좋아요'],
-    ['A가', '조금 좋아요'],
-    ['비슷해요', '모르겠어요'],
-    ['B가', '조금 좋아요'],
-    ['B가', '훨씬 좋아요']
-  ];
-  var DEV = ['이어폰·헤드폰', '스피커', '휴대폰·노트북 스피커'];
-  var EXP = ['따로 배운 적 없어요', '취미로 연주하거나 만들어요', '전공이거나 일로 해요'];
-  var HEARD_SECONDS = 3;
-
-  // A random seed for this browser's order of pairs and A/B sides. Never shown, never in the record.
-  var ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  function newSeed() {
-    var bytes = new Uint8Array(8);
-    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
-    else for (var i = 0; i < 8; i++) bytes[i] = Math.floor(Math.random() * 256);
-    var s = '';
-    for (var j = 0; j < 8; j++) s += ALPHA[bytes[j] & 31];
-    return s;
-  }
-  function fnv(s) {
-    var h = 0x811c9dc5;
-    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-    return h >>> 0;
-  }
-  function mulberry(a) {
-    return function () {
-      a |= 0; a = (a + 0x6d2b79f5) | 0;
-      var t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-  // The order of the pairs and which sound is A: drawn from the seed, so a reload shows the same page.
-  function planOf(seed) {
-    var r = mulberry(fnv(VERSION + '/' + seed));
-    var order = [];
-    for (var i = 0; i < N; i++) order.push(i);
-    for (var k = N - 1; k > 0; k--) { var j = Math.floor(r() * (k + 1)); var t = order[k]; order[k] = order[j]; order[j] = t; }
-    var flip = [];
-    for (var m = 0; m < N; m++) flip.push(r() < 0.5);
-    return { order: order, flip: flip };
-  }
-
-  var state;
-  function fresh() { return { seed: newSeed(), at: -1, answers: {}, dev: 0, exp: 0, note: '' }; }
-  try { state = JSON.parse(localStorage.getItem(STORE)); } catch (e) { state = null; }
-  if (state && state.code && !state.seed) { state.seed = state.code; delete state.code; }  // kept from the page that showed a code
-  if (!state || !state.seed) state = fresh();
-  if (!state.answers) state.answers = {};
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* private mode: kept for this visit only */ } }
-  save();
-  var plan = planOf(state.seed);
-
-  var $ = function (id) { return document.getElementById(id); };
-
-  // Answers are kept by the sounds, not by the sides: 1 = the first sound much better .. 5 = the second.
-  function entry(i) { var c = ITEMS[i].c; if (!state.answers[c]) state.answers[c] = { v: 0, h: [0, 0], m: '' }; return state.answers[c]; }
-  function shownToStored(i, ui) { return plan.flip[i] ? 6 - ui : ui; }
-  function storedToShown(i, v) { return v ? (plan.flip[i] ? 6 - v : v) : 0; }
-  function sideSound(i, side) { return plan.flip[i] ? 1 - side : side; }
-  function heardCount(i) { var h = entry(i).h; return (h[0] >= HEARD_SECONDS ? 1 : 0) + (h[1] >= HEARD_SECONDS ? 1 : 0); }
-  function answered() { var n = 0; for (var i = 0; i < N; i++) { var a = state.answers[ITEMS[i].c]; if (a && a.v) n++; } return n; }
-
-  // Audio: the shown pair and the next one are kept loaded.
-  var cache = {};
-  function audio(file) {
-    if (!cache[file]) { var a = new Audio(); a.preload = 'auto'; a.src = 'a/' + file + '.mp3'; cache[file] = a; }
-    return cache[file];
-  }
-  function keepOnly(files) {
-    Object.keys(cache).forEach(function (f) {
-      if (files.indexOf(f) < 0) { var a = cache[f]; a.pause(); a.removeAttribute('src'); try { a.load(); } catch (e) { /* gone */ } delete cache[f]; }
-    });
-  }
-
-  var cur = { i: -1, side: 0, auds: null, last: 0, dragging: false };
-  var fmt = function (s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); };
-  function playing() { return cur.auds && !cur.auds[cur.side].paused; }
-  function dur() { var d = cur.auds ? cur.auds[cur.side].duration : 0; return isFinite(d) ? d : 0; }
-  function seekTo(a, t) {
-    if (a.readyState >= 1) { try { a.currentTime = t; } catch (e) { /* later */ } }
-    else a.addEventListener('loadedmetadata', function once() { a.removeEventListener('loadedmetadata', once); try { a.currentTime = t; } catch (e) { /* skip */ } });
-  }
-  function draw() {
-    if (!cur.auds) return;
-    var a = cur.auds[cur.side];
-    var d = dur();
-    $('time').textContent = fmt(a.currentTime) + ' / ' + fmt(d);
-    if (!cur.dragging) $('seek').value = d ? Math.round((a.currentTime / d) * 1000) : 0;
-    $('play').textContent = a.paused ? '재생' : '멈춤';
-    $('srcA').setAttribute('aria-pressed', String(cur.side === 0));
-    $('srcB').setAttribute('aria-pressed', String(cur.side === 1));
-    var e = entry(cur.i);
-    var hA = e.h[sideSound(cur.i, 0)] >= HEARD_SECONDS, hB = e.h[sideSound(cur.i, 1)] >= HEARD_SECONDS;
-    $('heardA').textContent = hA ? '들었어요' : '';
-    $('heardB').textContent = hB ? '들었어요' : '';
-    var msg = $('heard');
-    if (hA && hB) { msg.textContent = ''; msg.className = 'heard'; }
-    else { msg.textContent = !hA && !hB ? 'A와 B를 모두 들어 보세요.' : (!hA ? 'A도 들어 보세요.' : 'B도 들어 보세요.'); msg.className = 'heard todo'; }
-  }
-  function tick() {
-    if (!cur.auds) return;
-    var a = cur.auds[cur.side];
-    if (!a.paused) {
-      var t = a.currentTime, dt = t - cur.last;
-      if (dt > 0 && dt < 1.5) { var e = entry(cur.i); var s = sideSound(cur.i, cur.side); e.h[s] = Math.round((e.h[s] + dt) * 10) / 10; }
-      cur.last = t;
-    }
-    draw();
-  }
-  function onEvent(ev) {
-    if (!cur.auds || ev.target !== cur.auds[cur.side]) return;
-    if (ev.type === 'ended') { var e = entry(cur.i); var s = sideSound(cur.i, cur.side); e.h[s] = Math.max(e.h[s], HEARD_SECONDS); save(); }
-    if (ev.type === 'pause' || ev.type === 'ended') save();
-    if (ev.type === 'play' || ev.type === 'seeked') cur.last = cur.auds[cur.side].currentTime;
-    if (ev.type === 'timeupdate') tick(); else draw();
-  }
-  function choose(side) {
-    if (!cur.auds) return;
-    var from = cur.auds[cur.side], to = cur.auds[side];
-    var wasPlaying = !from.paused;
-    if (side !== cur.side) {
-      var t = from.currentTime;
-      from.pause();
-      cur.side = side;
-      var d = to.duration;
-      seekTo(to, isFinite(d) ? Math.min(t, Math.max(0, d - 0.05)) : t);
-      cur.last = t;
-    }
-    // Pressing a side plays it: the keys are the way to listen.
-    if (wasPlaying || to.paused) { if (to.ended) seekTo(to, 0); to.play().catch(function () {}); }
-    draw();
-  }
-  function togglePlay() {
-    if (!cur.auds) return;
-    var a = cur.auds[cur.side];
-    if (a.paused) { if (a.ended || (dur() && a.currentTime >= dur() - 0.05)) seekTo(a, 0); a.play().catch(function () {}); }
-    else a.pause();
-    draw();
-  }
-  function stopAll() { Object.keys(cache).forEach(function (f) { cache[f].pause(); }); }
-
-  // The scale, built once.
-  var radios = [];
-  SCALE.forEach(function (s, k) {
-    var l = document.createElement('label'); l.className = 'opt';
-    var r = document.createElement('input'); r.type = 'radio'; r.name = 'pref'; r.value = String(k + 1);
-    r.setAttribute('aria-label', s[0] + ' ' + s[1]);
-    r.addEventListener('change', function () { setAnswer(k + 1); });
-    var sp = document.createElement('span');
-    var b = document.createElement('b'); b.textContent = s[0];
-    sp.appendChild(b); sp.appendChild(document.createTextNode(s[1]));
-    l.appendChild(r); l.appendChild(sp); $('scale').appendChild(l); radios.push(r);
-  });
-  function setAnswer(ui) {
-    entry(cur.i).v = shownToStored(cur.i, ui);
-    radios.forEach(function (r, k) { r.checked = k + 1 === ui; });
-    save(); progress(); navLabel();
-  }
-  function navLabel() {
-    var has = !!entry(cur.i).v;
-    var last = state.at === N - 1;
-    $('next').textContent = has ? (last ? '마치기' : '다음') : '건너뛰기';
-    $('next').className = has ? 'primary' : 'quiet';
-    $('prev').disabled = state.at === 0;
-  }
-  function progress() {
-    var n = answered();
-    var showing = state.at >= 0 && state.at < N;
-    $('prog').textContent = showing ? (state.at + 1) + ' / ' + N : (state.at >= N ? n + ' / ' + N + ' 답함' : '');
-    $('meter').style.width = (showing ? ((state.at + 1) / N) * 100 : state.at >= N ? 100 : 0) + '%';
-  }
-
-  function showPair(pos) {
-    stopAll();
-    state.at = pos; save();
-    var i = plan.order[pos];
-    var it = ITEMS[i];
-    var nextFiles = pos + 1 < N ? ITEMS[plan.order[pos + 1]].v : [];
-    keepOnly(it.v.concat(nextFiles));
-    if (cur.auds) cur.auds.forEach(function (a) { EVENTS.forEach(function (ev) { a.removeEventListener(ev, onEvent); }); });
-    cur.i = i; cur.side = 0; cur.last = 0;
-    // A and B in the respondent's order.
-    cur.auds = [audio(it.v[sideSound(i, 0)]), audio(it.v[sideSound(i, 1)])];
-    cur.auds.forEach(function (a) { seekTo(a, 0); EVENTS.forEach(function (ev) { a.addEventListener(ev, onEvent); }); });
-    nextFiles.forEach(audio);
-    $('pairTitle').textContent = (pos + 1) + '번째 쌍';
-    $('focus').innerHTML = '';
-    var f = document.createElement('b'); f.textContent = FOCUS[it.f];
-    $('focus').appendChild(document.createTextNode('들어 볼 곳: ')); $('focus').appendChild(f);
-    var e = entry(i);
-    var shown = storedToShown(i, e.v);
-    radios.forEach(function (r, k) { r.checked = k + 1 === shown; });
-    $('memo').value = e.m || '';
-    $('intro').hidden = true; $('finish').hidden = true; $('pair').hidden = false;
-    progress(); navLabel(); draw();
-    window.scrollTo(0, 0);
-  }
-  var EVENTS = ['timeupdate', 'play', 'pause', 'ended', 'loadedmetadata', 'seeked', 'durationchange'];
-
-  function recordLine() {
-    var ans = '', heard = '';
-    for (var i = 0; i < N; i++) {
-      var a = state.answers[ITEMS[i].c];
-      ans += a && a.v ? a.v : '0';
-      heard += a ? heardCount(i) : '0';
-    }
-    var body = VERSION + ' ' + ans + ' ' + heard + ' ' + (state.dev || 0) + (state.exp || 0);
-    var chk = ('0000' + (fnv(body) & 0xffff).toString(16).toUpperCase()).slice(-4);
-    var lines = [body + ' ' + chk];
-    for (var j = 0; j < N; j++) {
-      var b = state.answers[ITEMS[j].c];
-      if (b && b.m && b.m.trim()) lines.push('> ' + ITEMS[j].c + ' ' + b.m.replace(/\s+/g, ' ').trim());
-    }
-    if (state.note && state.note.trim()) lines.push('> * ' + state.note.replace(/\s+/g, ' ').trim());
-    return lines.join('\n');
-  }
-  function showFinish() {
-    stopAll();
-    state.at = N; save();
-    $('intro').hidden = true; $('pair').hidden = true; $('finish').hidden = false;
-    var n = answered();
-    $('doneLine').textContent = N + '쌍 가운데 ' + n + '쌍에 답하셨어요.' + (n < N ? ' 아래 번호를 눌러 남은 쌍으로 돌아갈 수 있어요.' : '');
-    var map = $('map'); map.innerHTML = '';
-    for (var p = 0; p < N; p++) {
-      (function (pos) {
-        var b = document.createElement('button'); b.type = 'button'; b.textContent = String(pos + 1);
-        var a = state.answers[ITEMS[plan.order[pos]].c];
-        if (a && a.v) b.className = 'done';
-        b.setAttribute('aria-label', (pos + 1) + '번째 쌍' + (a && a.v ? ', 답함' : ', 답 안 함'));
-        b.addEventListener('click', function () { showPair(pos); });
-        map.appendChild(b);
-      })(p);
-    }
-    $('rec').textContent = recordLine();
-    $('copied').textContent = '';
-    progress();
-    window.scrollTo(0, 0);
-  }
-  function pills(box, options, key) {
-    box.innerHTML = '';
-    options.forEach(function (o, k) {
-      var l = document.createElement('label'); l.className = 'pill';
-      var r = document.createElement('input'); r.type = 'radio'; r.name = key; r.value = String(k + 1);
-      r.checked = state[key] === k + 1;
-      r.addEventListener('change', function () { state[key] = k + 1; save(); $('rec').textContent = recordLine(); });
-      var s = document.createElement('span'); s.textContent = o;
-      l.appendChild(r); l.appendChild(s); box.appendChild(l);
-    });
-  }
-  pills(document.querySelector('[data-key=dev]'), DEV, 'dev');
-  pills(document.querySelector('[data-key=exp]'), EXP, 'exp');
-  $('note').value = state.note || '';
-  $('note').addEventListener('input', function () { state.note = $('note').value; save(); $('rec').textContent = recordLine(); });
-
-  $('start').addEventListener('click', function () { showPair(state.at >= 0 && state.at < N ? state.at : 0); });
-  $('srcA').addEventListener('click', function () { choose(0); });
-  $('srcB').addEventListener('click', function () { choose(1); });
-  $('play').addEventListener('click', togglePlay);
-  $('seek').addEventListener('input', function () {
-    cur.dragging = true;
-    var d = dur();
-    if (d && cur.auds) { var t = ($('seek').value / 1000) * d; seekTo(cur.auds[cur.side], t); cur.last = t; $('time').textContent = fmt(t) + ' / ' + fmt(d); }
-  });
-  $('seek').addEventListener('change', function () { cur.dragging = false; draw(); });
-  $('memo').addEventListener('input', function () { entry(cur.i).m = $('memo').value; save(); });
-  $('prev').addEventListener('click', function () { if (state.at > 0) showPair(state.at - 1); });
-  $('next').addEventListener('click', function () { if (state.at + 1 < N) showPair(state.at + 1); else showFinish(); });
-  document.addEventListener('keydown', function (ev) {
-    if ($('pair').hidden || ev.altKey || ev.ctrlKey || ev.metaKey) return;
-    var tag = (ev.target && ev.target.tagName) || '';
-    if (tag === 'INPUT' && ev.target.type === 'text' || tag === 'TEXTAREA') return;
-    var k = ev.key;
-    if (k === ' ' || k === 'Spacebar') { ev.preventDefault(); togglePlay(); }
-    else if (k === 'a' || k === 'A' || k === 'ArrowLeft' && ev.shiftKey) choose(0);
-    else if (k === 'b' || k === 'B' || k === 'ArrowRight' && ev.shiftKey) choose(1);
-    else if (k >= '1' && k <= '5') setAnswer(+k);
-    else if (k === 'Enter' && tag !== 'BUTTON') $('next').click();
-  });
-
-  var copied = $('copied');
-  $('copy').addEventListener('click', function () {
-    var text = recordLine();
-    function fallback() {
-      var range = document.createRange(); range.selectNodeContents($('rec'));
-      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
-      var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      copied.textContent = ok ? '복사했어요.' : '기록을 선택해 두었어요. 길게 눌러 복사해 주세요.';
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { copied.textContent = '복사했어요.'; }, fallback);
-    else fallback();
-  });
-  $('save').addEventListener('click', function () {
-    var blob = new Blob([recordLine() + '\n'], { type: 'text/plain;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'ab-survey-' + VERSION + '.txt';
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    copied.textContent = '파일로 저장했어요.';
-  });
-  $('reset').addEventListener('click', function () {
-    if (!confirm('이 브라우저에 남은 답을 지우고 처음부터 할까요?')) return;
-    stopAll();
-    state = fresh(); save(); plan = planOf(state.seed);
-    $('note').value = '';
-    pills(document.querySelector('[data-key=dev]'), DEV, 'dev');
-    pills(document.querySelector('[data-key=exp]'), EXP, 'exp');
-    $('pair').hidden = true; $('finish').hidden = true; $('intro').hidden = false;
-    $('start').textContent = '시작하기';
-    progress(); window.scrollTo(0, 0);
-  });
-
-  // Where the visitor left off.
-  if (state.at >= N) showFinish();
-  else {
-    if (state.at >= 0) $('start').textContent = (state.at + 1) + '번째 쌍부터 이어서 하기';
-    progress();
-  }
-})();
-</script>
 </body>
 </html>
