@@ -1,0 +1,15 @@
+The voice of edelweiss, from Project: Space Bar
+Copyright (c) 2026 gotzawal
+
+The voice (voice.bin), the audio made with it, and this page's player are licensed under
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
+
+    https://creativecommons.org/licenses/by-nc/4.0/
+    https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+Commercial use is not allowed. Wherever you use it, name the author and the voice:
+
+    Voice: edelweiss (Project: Space Bar) by gotzawal, CC BY-NC 4.0
+    https://www.youtube.com/@gotzawal
+
+Parts made by others keep their own licenses: see NOTICE.txt.
